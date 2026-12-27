@@ -1,6 +1,6 @@
 ---
 name: mia-code-review
-description: "Code review of the R code behind a microbiome paper or project: comments on specific lines, with replacement code. Shows where mia, miaViz, miaTime or a tidyomics package does a step better, with the section of Orchestrating Microbiome Analysis (OMA) to read, marks what a person should check, and lists what mia cannot do yet. Use when asked to review, check or comment on analysis code (a GitHub link, scripts, R Markdown, Quarto) that works with taxon tables, results per taxon, phyloseq, vegan, mia, ggtree or similar, or when asked whether code uses mia well. Not for the code of an R package (a folder with a DESCRIPTION file), and not a peer review of the paper."
+description: "Review the analysis code of a microbiome project, line by line: taxon tables, phyloseq, vegan or mia. Use when asked to review, check or comment on such code, scripts or a GitHub link. For other omics data use bioc-code-review. Not for R packages. Shows where mia, miaViz, miaTime or a tidyomics package does a step better, with replacement code and the section of Orchestrating Microbiome Analysis (OMA) to read, marks what a person should check, and lists what mia cannot do yet. Also when asked whether code uses mia well. Not a peer review of the paper."
 ---
 
 # mia code review
