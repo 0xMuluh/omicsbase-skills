@@ -1,0 +1,41 @@
+# Check that the functions, arguments and links in the skills still hold for the current Bioconductor
+# release (scripts/check_references.R), in the engine image that OmicsBase runs. Once a month as well,
+# because a new release or a changed book breaks them without any change here.
+name: Check references
+
+on:
+  pull_request:
+    paths: ["skills/**", "scripts/check_references.R", ".github/workflows/check-references.yml"]
+  push:
+    branches: [main]
+    paths: ["skills/**", "scripts/check_references.R", ".github/workflows/check-references.yml"]
+  schedule:
+    - cron: "0 5 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-references-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/0xmuluh/omicsbase-engine:latest
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # The image is about 5 GB to download and 16 GB unpacked; a fresh runner has less free space.
+      - uses: jlumbroso/free-disk-space@v2.0.0
+        with:
+          preinstalled-runtimes: true
+      - uses: actions/checkout@v4
+      - name: Pull the engine image
+        run: |
+          docker pull -q "$IMAGE"
+          df -h /
+      - name: Check functions, arguments and links
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo --entrypoint Rscript "$IMAGE" scripts/check_references.R
