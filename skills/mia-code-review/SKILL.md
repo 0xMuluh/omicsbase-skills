@@ -38,7 +38,7 @@ Second cell:
 
 ```r
 # Read the scripts with line numbers
-raw_url <- function(p) paste0("https://raw.githubusercontent.com/", repo, "/", sha, "/", utils::URLencode(p))
+raw_url <- function(p) paste0("https://raw.githubusercontent.com/", repo, "/", sha, "/", gsub("%2F", "/", utils::URLencode(p, reserved = TRUE, repeated = TRUE), fixed = TRUE))
 text <- lapply(setNames(code, code), function(p) iconv(readLines(raw_url(p), warn = FALSE), to = "UTF-8", sub = "?"))
 show_code <- function(file, from = 1, to = Inf) {
   n <- which(nzchar(trimws(text[[file]])) & seq_along(text[[file]]) >= from & seq_along(text[[file]]) <= to)
@@ -47,7 +47,7 @@ show_code <- function(file, from = 1, to = Inf) {
 for (f in names(text)) { cat("\n==", f, "\n"); show_code(f) }
 ```
 
-Output is cut at about 18,000 characters: print long scripts in parts. In a large repository read first the scripts that make the results and figures, and say at the end which ones you did not read.
+Output is cut at about 18,000 characters, and each line at 160: print long scripts in parts, and long lines from `text`. In a large repository read first the scripts that make the results and figures, and say at the end which ones you did not read.
 
 If the repository holds the data, you may run the lines you comment on. If it does not, review by reading. Do not make up data.
 
