@@ -1,6 +1,6 @@
 ---
 name: mia-code-review
-description: "Code review of the R code behind a microbiome paper or project: comments on specific lines, with replacement code. Shows where mia, miaViz, miaTime or a tidyomics package does a step better, with the section of Orchestrating Microbiome Analysis (OMA) to read, marks what a person should check, and lists what mia cannot do yet. Use when asked to review, check or comment on analysis code (a GitHub link, scripts, R Markdown, Quarto) that works with taxon tables, results per taxon, phyloseq, vegan, mia, ggtree or similar, or when asked whether code uses mia well. Not for the code of an R package (a folder with a DESCRIPTION file), and not a peer review of the paper."
+description: "Review the analysis code of a microbiome project, line by line: taxon tables, phyloseq, vegan or mia. Use when asked to review, check or comment on such code, scripts or a GitHub link. For other omics data use bioc-code-review. Not for R packages. Shows where mia, miaViz, miaTime or a tidyomics package does a step better, with replacement code and the section of Orchestrating Microbiome Analysis (OMA) to read, marks what a person should check, and lists what mia cannot do yet. Also when asked whether code uses mia well. Not a peer review of the paper."
 ---
 
 # mia code review
@@ -38,7 +38,7 @@ Second cell:
 
 ```r
 # Read the scripts with line numbers
-raw_url <- function(p) paste0("https://raw.githubusercontent.com/", repo, "/", sha, "/", utils::URLencode(p))
+raw_url <- function(p) paste0("https://raw.githubusercontent.com/", repo, "/", sha, "/", gsub("%2F", "/", utils::URLencode(p, reserved = TRUE, repeated = TRUE), fixed = TRUE))
 text <- lapply(setNames(code, code), function(p) iconv(readLines(raw_url(p), warn = FALSE), to = "UTF-8", sub = "?"))
 show_code <- function(file, from = 1, to = Inf) {
   n <- which(nzchar(trimws(text[[file]])) & seq_along(text[[file]]) >= from & seq_along(text[[file]]) <= to)
@@ -47,7 +47,7 @@ show_code <- function(file, from = 1, to = Inf) {
 for (f in names(text)) { cat("\n==", f, "\n"); show_code(f) }
 ```
 
-Output is cut at about 18,000 characters: print long scripts in parts. In a large repository read first the scripts that make the results and figures, and say at the end which ones you did not read.
+Output is cut at about 18,000 characters, and each line at 160: print long scripts in parts, and long lines from `text`. In a large repository read first the scripts that make the results and figures, and say at the end which ones you did not read.
 
 If the repository holds the data, you may run the lines you comment on. If it does not, review by reading. Do not make up data.
 
@@ -73,10 +73,10 @@ For each candidate:
 Comment on them in the same form, with the fix. When you find one, search the other scripts for the same mistake and comment on each place. Look above all for:
 
 - **Values:** filled in for missing or non-significant results (keep the real estimate and p-value of every outcome, and mark significance apart); the wrong margin in proportions; rounding before drawing.
-- **Tables:** matched by position; column names that differ between scripts that read the same file; several rows for one item that a plot then stacks or a join repeats; `read.table()` on names with an apostrophe, which can lose rows without a message (`quote = "\""` prevents it; look at every script that reads names).
+- **Tables:** matched by position; column names that differ between scripts that read the same file; several rows for one item that a plot then stacks or a join repeats; `read.table()` on names with an apostrophe, which can lose rows without a message (`quote = "\""` or `read.csv()` prevents it; search all scripts for `read.table(` and comment on each call without `quote` that reads names).
 - **Rows lost:** samples or groups lost in a filter; `slice_head(n = 20)` after sorting, which cuts through ties (`slice_min(p, n = 20)` keeps them).
 - **Statistics:** samples of one person treated as independent; p-values without adjustment or adjusted in parts.
-- **Figures:** labels, legends and colours that do not fit the values; one group in different colours in two figures, or one colour for two things; more groups than colours, so that some get none; axis limits that drop points or cut intervals; no zero line where values have a sign; bars or points without names or values; bars side by side or in rings that are each drawn on their own scale, so that their lengths cannot be compared; legends and text at typed positions, which can leave the page.
+- **Figures:** labels, legends and colours that do not fit the values; one group in different colours in two figures (print both sets of colour codes and compare them first; typed codes in a figure with fewer groups may come from the palette of the full figure, so compare them with that palette at every size, `RColorBrewer::brewer.pal(n, name)`: if one size fits all codes, they agree, and it is no comment), or one colour for two things; more groups than colours, so that some get none; axis limits that drop points or cut intervals; no zero line where values have a sign; bars or points without names or values; bars side by side or in rings that are each drawn on their own scale, so that their lengths cannot be compared; legends and text at typed positions, which can leave the page.
 - **Files:** objects used but never made; results written to the working folder, or with names that the next script cannot match.
 
 If the scripts that fit the models are missing, add one `check` on the whole repository that says what to look at in them: the covariates, how samples of one person are handled, over which tests the p-values are adjusted, and whether all figures use the same results.
